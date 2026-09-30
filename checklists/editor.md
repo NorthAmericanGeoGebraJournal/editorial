@@ -1,15 +1,16 @@
 # Editor checklist
 
-> **DRAFT — for the editorial board to revise.** Placeholder wording, and the
-> timings below are invented. Nothing here is in force yet.
+> **Interim policy, adopted 2026-09-26.** These are working defaults the
+> editorial board may revise at any time; changes are made here, in public.
 
 ---
 
 ## On a new submission
 
-Aim to do this within *(board to set — JOSS targets days, not weeks)*.
+Aim to do this within **7 days**.
 
-- [ ] **Scope.** GeoGebra in mathematics education, K–16? If not, say so kindly
+- [ ] **Scope.** GeoGebra or other interactive mathematics software in mathematics
+      education, K–16? If not, say so kindly
       and quickly — a fast, clear rejection is a kindness compared to a slow one.
 - [ ] **Conflicts.** Do you have one with these authors? If so, hand off to
       another editor and say so in the thread.
@@ -23,7 +24,7 @@ Aim to do this within *(board to set — JOSS targets days, not weeks)*.
 
 ## Assigning reviewers
 
-- [ ] Two reviewers *(board to confirm the number)*
+- [ ] Two reviewers
 - [ ] Between them they cover **mathematics** and **pedagogy** — those are
       different skills and rarely the same person
 - [ ] Neither has a conflict (see [the policy](../policies/conflicts-of-interest.md))
@@ -36,7 +37,7 @@ Aim to do this within *(board to set — JOSS targets days, not weeks)*.
 
 ## During review
 
-- [ ] Check in *(board to set a cadence)* — silence is the main way review dies
+- [ ] Check in every 2 weeks — silence is the main way review dies
 - [ ] Keep it civil and specific. You own the tone of the thread.
 - [ ] Step in if a reviewer strays into "not how I'd do it" as though it were
       "wrong"

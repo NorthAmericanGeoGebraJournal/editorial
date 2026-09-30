@@ -29,6 +29,13 @@
 \usepackage[labelfont=bf,labelsep=period,skip=5pt]{caption}
 \usepackage[colorlinks,allcolors=black]{hyperref}
 
+%% NAGJ house paragraph style: no first-line indent, a blank line's worth of
+%% space between paragraphs. Matches the journal's published look (see
+%% cerisola2026digital). The parskip package is used rather than setting
+%% \parindent/\parskip by hand because it also repairs list and quote spacing,
+%% which raw \parskip visibly breaks.
+\usepackage{parskip}
+
 %% Graphics defaults. Pandoc's stock template sets these; a custom template must
 %% do it too. Pandoc emits BOTH dimensions for a sized image --
 %% \includegraphics[width=0.62\textwidth,height=\textheight] -- so without
@@ -67,7 +74,10 @@ $if(csl-refs)$
  \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
 \makeatother
 \newlength{\cslhangindent}
-\setlength{\cslhangindent}{1.5em}
+%% House style: references flush left, no hanging indent (pandoc's default is
+%% 1.5em). See cerisola2026digital, where continuation lines align with the
+%% first. Only this value is changed from pandoc's stock block.
+\setlength{\cslhangindent}{0pt}
 \newlength{\csllabelwidth}
 \setlength{\csllabelwidth}{3em}
 \newenvironment{CSLReferences}[2]% #1 hanging-indent, #2 entry-spacing

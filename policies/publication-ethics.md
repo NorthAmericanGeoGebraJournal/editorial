@@ -1,9 +1,7 @@
 # Publication ethics
 
-> **DRAFT — for the editorial board to revise.** Placeholder wording. Consider
-> aligning with COPE guidance: https://publicationethics.org/
->
-> Nothing here is in force yet.
+> **Interim policy, adopted 2026-09-26.** These are working defaults the
+> editorial board may revise at any time; changes are made here, in public.
 
 ## Authorship
 
@@ -35,18 +33,22 @@ Open a **correction issue** in this repository.
 - **Correction** — a factual error that does not undermine the conclusions. The
   article is updated and the correction noted.
 - **Retraction** — findings are unreliable, or there was misconduct. The article
-  stays online, marked retracted, with the reason. *(Board to confirm.)*
+  stays online, marked retracted, with the reason.
 
 Published articles are **not silently edited**. The record is the record — that
 is what makes it worth citing.
 
 ## Misconduct
 
-*(Board to complete: who investigates, how, what the process is.)*
+NAGJ follows the [COPE guidelines](https://publicationethics.org/guidance/Flowcharts).
+An allegation — plagiarism, fabrication, duplicate publication, undisclosed
+conflicts — goes to the editors (see the [code of conduct](code-of-conduct.md) for
+the address). The Editor and one board member with no conflict look into it,
+give the authors a chance to respond, and decide on no action, a correction, an
+expression of concern, or a retraction. Where needed, the authors' institution
+is informed.
 
 ## AI
-
-*(Board to decide. A first draft:)*
 
 - **Authors** must disclose material use of generative AI in preparing a
   manuscript. AI cannot be an author.

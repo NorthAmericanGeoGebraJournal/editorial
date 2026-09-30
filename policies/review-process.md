@@ -1,14 +1,14 @@
 # Review process
 
-> **DRAFT — for the editorial board to revise.** Placeholder wording; every
-> timing is invented. Nothing here is in force yet.
+> **Interim policy, adopted 2026-09-26.** These are working defaults the
+> editorial board may revise at any time; changes are made here, in public.
 
 ---
 
 ## What NAGJ reviews
 
-The **paper**. NAGJ publishes work on the use of GeoGebra in mathematics
-education, K–16 — not GeoGebra software.
+The **paper**. NAGJ publishes work on the use of GeoGebra and other interactive
+mathematics software in mathematics education, K–16 — not the software itself.
 
 A GeoGebra resource is **encouraged but not required**. Where one exists it is
 hosted by the author, normally on [geogebra.org](https://www.geogebra.org/); the
@@ -42,10 +42,10 @@ review in the open should say so — it is a legitimate answer.
 **1. Submission.** The author opens a submission issue and confirms the
 [author checklist](../checklists/author.md).
 
-**2. Editor triage** *(target: board to set)*. An editor checks scope and
+**2. Editor triage** *(first response within 7 days)*. An editor checks scope and
 conflicts. Out-of-scope work is declined quickly — a fast no beats a slow one.
 
-**3. Reviewers.** The editor assigns *(number: board to confirm)* reviewers,
+**3. Reviewers.** The editor assigns **two** reviewers,
 covering mathematics and pedagogy between them, and posts
 [the checklist](../checklists/reviewer.md) in the issue.
 
@@ -53,13 +53,19 @@ covering mathematics and pedagogy between them, and posts
 this is a conversation, not a verdict delivered at the end. Reviewers are
 encouraged to post partial reviews rather than one final block.
 
-**5. Revision.** The author revises in their own repository. The bot can rebuild
-the PDF on request.
+**5. Revision.** The author revises `paper.md` in their own repository, as the
+review goes — there is no separate "revised submission". Reviewers read the
+current version; the commit history shows what changed and when. The bot can
+rebuild the PDF on request.
+
+Reviewers are asked for first comments within **4 weeks** of agreeing. The editor
+checks in on a quiet thread every **2 weeks**.
 
 **6. Decision.** The editor decides — accept, minor revision, major revision, or
 reject — and says why in the thread. Reviewers advise; the editor decides.
 
-**7. Publication.** The bot opens a PR against the website repo. An editor checks
+**7. Publication.** The accepted version is fixed to a specific commit of the
+author's repository, and the published PDF is built from that commit. The bot opens a PR against the website repo. An editor checks
 the metadata and merges. The article links back to its review issue.
 
 ## What the bot does
@@ -78,7 +84,21 @@ Ever.
 
 ## Appeals
 
-*(Board to write.)* Who hears an appeal, on what grounds, and how.
+An author may appeal a decision within **30 days**, by commenting in the review
+issue or emailing the editors. Grounds are a factual or procedural error, or an
+undisclosed conflict of interest — disagreement with the reviewers alone is not
+enough. The appeal is heard by an editor or board member who had no part in the
+original decision, normally within 30 days. Their decision is final, and it is
+recorded in the issue.
+
+## Manuscripts in progress on 1 September 2026
+
+Manuscripts that were under double-blind review when the journal switched move
+to the new process: the author places the manuscript in their own repository,
+starting from the [article template](https://github.com/NorthAmericanGeoGebraJournal/article-template),
+and opens a submission issue. From then on the author maintains the paper there
+and review happens on it in the open. Reviews already received under the old
+process stay confidential unless the reviewer agrees to post them.
 
 ## Withdrawal
 

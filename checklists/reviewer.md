@@ -1,7 +1,7 @@
 # Reviewer checklist
 
-> **DRAFT — for the editorial board to revise.** Placeholder wording. The items
-> below are a starting point, not policy.
+> **Interim policy, adopted 2026-09-26.** These are working defaults the
+> editorial board may revise at any time; changes are made here, in public.
 
 Copy this into the review issue and work through it in the open. Tick what
 passes, comment on what doesn't. **Partial reviews are useful** — post as you go
@@ -22,7 +22,7 @@ If either is a problem, say so now and stop. Neither reflects badly on you.
 
 ## Scope
 
-- [ ] The work concerns GeoGebra in mathematics education, K–16
+- [ ] The work concerns GeoGebra or other interactive mathematics software in mathematics education, K–16
 - [ ] It would interest NAGJ's readers — teachers and mathematics educators
 
 ## Mathematics

@@ -6,8 +6,8 @@ Submissions and peer review happen here, in the open, as GitHub Issues. The
 published journal lives at [geogebrajournal.com](https://geogebrajournal.com)
 ([website repo](https://github.com/NorthAmericanGeoGebraJournal/website)).
 
-> **Status: draft.** Every checklist and policy in this repo is a placeholder for
-> the editorial board to revise. Nothing here is in force yet.
+> **Status: interim.** The checklists and policies here were adopted as working
+> defaults on 2026-09-26. The editorial board may revise any of them.
 
 ---
 
@@ -62,7 +62,8 @@ it.
 ## What NAGJ reviews
 
 The **paper** is the object of review. NAGJ publishes work on the use of GeoGebra
-in mathematics education (K–16), not GeoGebra software itself.
+and other interactive mathematics software in mathematics education (K–16), not
+the software itself.
 
 A GeoGebra resource is **welcome and encouraged, but not required**. A paper that
 gives the construction commands, or shows figures a reader can follow, is

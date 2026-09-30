@@ -1,10 +1,7 @@
 # Code of conduct
 
-> **DRAFT — for the editorial board to revise.** A placeholder. Consider
-> adopting the Contributor Covenant rather than writing one from scratch:
-> https://www.contributor-covenant.org/
->
-> Nothing here is in force yet.
+> **Interim policy, adopted 2026-09-26.** These are working defaults the
+> editorial board may revise at any time; changes are made here, in public.
 
 ## Scope
 
@@ -35,11 +32,13 @@ unrelated to the manuscript.
 
 ## Reporting
 
-*(Board to complete: who receives a report, how, and what happens next.)*
-
-Contact: *(email to add)*
+Report privately to the editors at **geogebrajournal@gmail.com**. Reports are
+read by the Editor; a report involving the Editor goes to the Founder &
+Executive Editor instead. You will hear back within **7 days**. Reports are
+kept confidential, and nobody is penalized for a report made in good faith.
 
 ## Consequences
 
-*(Board to complete.)* Editors may edit or remove comments, close threads, and
+Editors may, in rough order of seriousness: give a private or public warning,
+edit or remove comments, close threads, and
 decline future submissions or review invitations.

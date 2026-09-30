@@ -140,7 +140,7 @@ body:
       label: Author checklist
       description: Confirm each — see the [author checklist](https://github.com/NorthAmericanGeoGebraJournal/editorial/blob/main/checklists/author.md) for what these mean.
       options:
-        - label: The work concerns GeoGebra in mathematics education (K–16)
+        - label: The work concerns GeoGebra or other interactive mathematics software in mathematics education (K–16)
           required: true
         - label: It is original, unpublished, and not under review elsewhere
           required: true

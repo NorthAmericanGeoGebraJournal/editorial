@@ -1,7 +1,7 @@
 # Conflicts of interest
 
-> **DRAFT — for the editorial board to revise.** Placeholder wording, adapted
-> from common practice at open-review journals. Nothing here is in force yet.
+> **Interim policy, adopted 2026-09-26.** These are working defaults the
+> editorial board may revise at any time; changes are made here, in public.
 
 A conflict is not misconduct. It is a fact to be declared, so that other people
 can judge it. Declaring one costs nothing; concealing one costs the journal its
@@ -9,12 +9,10 @@ credibility.
 
 ## When you have one
 
-*(Board to confirm each of these, including the time windows.)*
-
 You likely have a conflict with an author if you:
 
-- are at the **same institution**, now or within the last *(N)* years
-- have **co-authored** with them within the last *(N)* years
+- are at the **same institution**, now or within the last **3** years
+- have **co-authored** with them within the last **3** years
 - have a **current or recent collaboration**, grant, or shared project
 - are, or were, their **student, supervisor, or mentor**
 - have a **personal relationship** — family, close friendship, or the opposite
@@ -47,5 +45,4 @@ A rule strict enough to eliminate every connection would leave nobody able to
 review anything.
 
 So the standard is **disclosure, not purity**: say what the connection is, let
-the editor decide, and let the public record show both. *(Board: this is the
-part most worth arguing about.)*
+the editor decide, and let the public record show both.
