@@ -103,8 +103,14 @@ $endif$
 %% small caps under xelatex -- which is why headings must not rely on it. TeX
 %% Gyre Termes is the modern Times clone with real small caps AND bold small
 %% caps; if absent, the engine default (Latin Modern) also has them under TU.
+%% Load Termes by FILE name: TeX Live's fonts are often not registered with
+%% fontconfig, so a lookup by family name ("TeX Gyre Termes") fails silently
+%% and the paper comes out in Latin Modern instead of the house Times.
 \usepackage{fontspec}
-\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{}
+\IfFontExistsTF{texgyretermes-regular.otf}{%
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular,
+    BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]%
+}{\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{}}
 
 %% --- Optional: loaded only if the TeX install has them. ------------------
 \IfFileExists{titlesec.sty}{\usepackage{titlesec}}{}
@@ -134,11 +140,11 @@ $endfor$
 }{}
 
 %% --- NAGJ section styling (only if titlesec loaded; plain sections otherwise)
-%% Small-caps headings. Termes has no bold small-caps face, so these are
-%% (non-bold) small caps -- \scshape\bfseries would silently drop to bold roman.
+%% Bold small-caps sections and bold italic subsections, as in the house
+%% LaTeX template (configs.tex). Termes has bold small caps (smcp in -bold).
 \@ifpackageloaded{titlesec}{%
-  \titleformat{\section}[block]{\normalsize\scshape}{\thesection}{1em}{}%
-  \titleformat*{\subsection}{\normalsize\scshape\itshape}%
+  \titleformat{\section}[block]{\normalsize\scshape\bfseries}{\thesection}{1em}{}%
+  \titleformat*{\subsection}{\normalsize\scshape\itshape\bfseries}%
   \titleformat*{\subsubsection}{\small\scshape\itshape}%
 }{}
 \makeatother

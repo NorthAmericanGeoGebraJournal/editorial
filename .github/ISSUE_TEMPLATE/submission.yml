@@ -154,6 +154,8 @@ body:
           required: true
         - label: Conflicts of interest are declared above
           required: true
+        - label: The manuscript includes a Disclosure on AI use section, as the journal's AI policy requires
+          required: true
         - label: I agree to publication under CC BY 4.0
           required: true
 

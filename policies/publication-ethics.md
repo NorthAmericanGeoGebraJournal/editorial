@@ -50,8 +50,11 @@ is informed.
 
 ## AI
 
-- **Authors** must disclose material use of generative AI in preparing a
-  manuscript. AI cannot be an author.
+- **Authors** follow the AI policy in the
+  [instructions for authors](https://northamericangeogebrajournal.github.io/website/submit.html#ai-policy),
+  adapted from SIAM's. AI cannot be an author, and every manuscript carries a
+  *Disclosure on AI use* section ending "The authors assume responsibility for
+  all content."
 - **Reviewers** must not paste an unpublished manuscript into a third-party AI
   service — that is a confidentiality breach even though the review is public,
   because the manuscript may not be.

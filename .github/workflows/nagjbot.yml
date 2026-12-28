@@ -93,6 +93,7 @@ jobs:
             --lua-filter=/data/filters/lists-to-outline.lua \
             --resource-path=".:figures" \
             --citeproc --csl=/data/templates/nagj.csl \
+            --syntax-definition=/data/templates/ggbscript.xml \
             --metadata=issn:2162-3856 \
             -t latex -o paper.tex
 

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language SYSTEM "language.dtd">
+<!-- Minimal GgbScript (GeoGebra command language) grammar for pandoc/skylighting. -->
+<language name="GgbScript" version="1" kateversion="5.0" section="Scripts"
+          extensions="*.ggbscript" alternativeNames="ggbscript;ggb" casesensitive="1">
+  <highlighting>
+    <list name="constants">
+      <item>true</item>
+      <item>false</item>
+      <item>pi</item>
+    </list>
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectChar attribute="String" context="String" char="&quot;"/>
+        <RegExpr attribute="Function" context="#stay" String="[A-Z][A-Za-z0-9]*(?=\s*[(\[])"/>
+        <keyword attribute="Constant" context="#stay" String="constants"/>
+        <Float attribute="Float" context="#stay"/>
+        <Int attribute="Decimal" context="#stay"/>
+        <AnyChar attribute="Operator" context="#stay" String="=+-*/^&lt;&gt;!&amp;|"/>
+      </context>
+      <context name="String" attribute="String" lineEndContext="#pop">
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+      </context>
+    </contexts>
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Function" defStyleNum="dsFunction"/>
+      <itemData name="Constant" defStyleNum="dsConstant"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Float" defStyleNum="dsFloat"/>
+      <itemData name="Decimal" defStyleNum="dsDecVal"/>
+      <itemData name="Operator" defStyleNum="dsOperator"/>
+    </itemDatas>
+  </highlighting>
+  <general>
+    <keywords casesensitive="1"/>
+  </general>
+</language>

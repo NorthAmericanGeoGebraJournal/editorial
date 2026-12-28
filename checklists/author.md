@@ -62,6 +62,9 @@ record its permanent URL.
 - [ ] Conflicts of interest are declared (see
       [the policy](../policies/conflicts-of-interest.md))
 - [ ] Funding sources are named in the manuscript
+- [ ] The manuscript has a *Disclosure on AI use* section, ending "The authors
+      assume responsibility for all content." (see the
+      [AI policy](https://northamericangeogebrajournal.github.io/website/submit.html#ai-policy))
 - [ ] Work involving students or classroom data had whatever approval your
       institution requires
 
@@ -69,7 +72,9 @@ record its permanent URL.
 > work with credit — which is the point of publishing here, since our readers
 > are teachers who adapt things. Articles from the journal's OJS era carry
 > CC BY-NC-SA 4.0; that cannot be changed retroactively, so the archive is
-> mixed. Each article records its own terms.
+> mixed. Each article records its own terms. CC BY 4.0 applies to articles
+> published from 2027 (Volume 15) on; all 2026 articles (Volume 14) carry
+> CC BY-NC-SA 4.0.
 
 ## Open review — read this one properly
 
