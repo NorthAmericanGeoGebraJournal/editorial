@@ -108,11 +108,26 @@ scripts/                  the logic the workflows call
 
 ## A note on the bot
 
-Automation here does **process**, not judgement: it validates metadata, builds
-PDFs, creates review issues, tracks assignments, and prepares publication. It
-does not evaluate mathematics, assess pedagogy, or recommend decisions. Those are
-the reviewers' job and the editor's.
+Automation here does **process**, not judgement: it validates manuscripts, builds
+PDFs, and prepares publication. It does not evaluate mathematics, assess pedagogy,
+or recommend decisions. Those are the reviewers' job and the editor's.
 
-The bot runs as GitHub Actions rather than a hosted service — deliberately. At
-this journal's volume, a deployed application would be more to maintain than it
-would ever save.
+Editors drive it by commenting on a submission issue:
+
+| Command | Who | What it does |
+|---|---|---|
+| `@nagjbot check` | team | Validates the linked manuscript repository |
+| `@nagjbot build` | team | Builds the PDF in the journal's style (run artifact `paper`) |
+| `@nagjbot accept` | editors | Pins the manuscript's current commit as the version of record, labels the issue `accepted`, builds the PDF |
+| `@nagjbot publish` | editors | Rebuilds the accepted commit with volume, number and pages, and opens a pull request on the website; merging it publishes. Overrides: `volume=`, `issue=`, `firstpage=`, `slug=`, `date=` |
+| `@nagjbot help` | team | Lists the commands |
+
+"Team" means anyone with write access; "editors" means the usernames in
+[`editors.yml`](editors.yml). Each command takes about two minutes.
+
+The bot runs as GitHub Actions ([`nagjbot.yml`](.github/workflows/nagjbot.yml)),
+not a hosted service: at this journal's volume a deployed application would cost
+more to maintain than it saves. `publish` writes to the website repository through
+the `nagjbot` GitHub App, configured as the organization variable `NAGJBOT_APP_ID`
+and secret `NAGJBOT_APP_PRIVATE_KEY`. The logic lives in [`scripts/`](scripts/) and
+runs locally for testing; see the docstrings in `nagjbot.py` and `publish.py`.
