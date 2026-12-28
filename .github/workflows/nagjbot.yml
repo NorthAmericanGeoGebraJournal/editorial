@@ -88,7 +88,7 @@ jobs:
 
       - name: Authorize the build
         id: authz
-        if: contains(fromJSON('["build","accept","publish"]'), steps.parse.outputs.command)
+        if: contains(fromJSON('["build","accept","publish","add-reviewer"]'), steps.parse.outputs.command)
         env:
           ACTOR: ${{ github.event.comment.user.login }}
           CMD: ${{ steps.parse.outputs.command }}
@@ -182,6 +182,36 @@ jobs:
             || fail "Pushed \`$branch\` but could not open the pull request."
           cd ..
           printf '\n\n%s\n\n:rocket: **Pull request opened:** %s\n\nCheck the PDF ([artifacts](%s)) and the diff, then merge. The article is live about a minute after the merge.\n' "$(cat pr-body.md)" "$pr" "$RUN_URL" >> report.md
+
+      # add-reviewer: append the volunteer (the issue's author) to reviewers.yml
+      # and push to main as nagjbot[bot]. The job token is read-only, so this
+      # needs the App, as publish does.
+      - name: Add a reviewer
+        if: steps.authz.outputs.ok == 'true' && steps.parse.outputs.command == 'add-reviewer'
+        env:
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          GH_TOKEN: ${{ github.token }}
+          IS_SIGNUP: ${{ contains(github.event.issue.labels.*.name, 'reviewer-volunteer') }}
+          VOLUNTEER: ${{ github.event.issue.user.login }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          fail() { printf '### `@nagjbot add-reviewer`\n\n:x: %s\n' "$1" > report.md; exit 0; }
+          [ "$IS_SIGNUP" = "true" ] || fail "This is not a reviewer sign-up issue (no \`reviewer-volunteer\` label)."
+          [ -n "$APP_TOKEN" ] || fail "Adding a reviewer needs the **nagjbot GitHub App**, which is not configured or could not issue a token. Nothing was changed."
+          python scripts/reviewers.py add --body-file issue-body.md --github "$VOLUNTEER" \
+            --signup "$ISSUE_URL" > report.md || exit 0
+          uid=$(GH_TOKEN="$APP_TOKEN" gh api "users/${APP_SLUG}%5Bbot%5D" --jq .id)
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${uid}+${APP_SLUG}[bot]@users.noreply.github.com"
+          git add reviewers.yml
+          git commit -q -m "Add reviewer @${VOLUNTEER}" -m "Sign-up: ${ISSUE_URL}"
+          # checkout's stored job-token header would override the App token.
+          git config --local --unset-all http.https://github.com/.extraheader || true
+          git push -q "https://x-access-token:${APP_TOKEN}@github.com/${{ github.repository }}.git" HEAD:main \
+            || fail "Could not push to main (did main move, or is it protected?). Nothing was added; try again."
+          gh issue close "$ISSUE_NUMBER" --repo "${{ github.repository }}" --reason completed || true
 
       - name: Upload PDF artifact
         if: contains(fromJSON('["build","accept","publish"]'), steps.parse.outputs.command)

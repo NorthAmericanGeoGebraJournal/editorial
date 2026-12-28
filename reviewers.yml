@@ -1,0 +1,23 @@
+# NAGJ reviewer pool.
+#
+# Volunteers sign up with the "Volunteer to review" issue form. An editor checks
+# the issue and comments `@nagjbot add-reviewer`, which appends the entry below
+# and closes the issue. Editors may also edit this file by hand.
+#
+# Everyone listed agreed, in their sign-up issue, to be listed publicly. No email
+# addresses: editors invite a reviewer by @mentioning their GitHub username.
+#
+# Fields:
+#   github     GitHub username (the account that opened the sign-up issue)
+#   name       as it appears on a review record
+#   orcid      optional
+#   affiliation
+#   topics     from the sign-up form's list
+#   levels     audiences the reviewer knows
+#   other      free-text expertise, optional
+#   max_per_year  reviews per year they offered (4 means "4 or more")
+#   joined     date added (YYYY-MM-DD)
+#   signup     URL of the sign-up issue
+#   active     set false when someone steps back; keep the entry for the record
+
+reviewers:

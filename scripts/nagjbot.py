@@ -14,6 +14,8 @@ Commands:
   build                announce a PDF build (the workflow runs scripts/build_pdf.sh)
   accept               editors: record acceptance, pinned to a commit (--sha)
   publish              editors: announce publication (the workflow runs scripts/publish.py)
+  add-reviewer         editors: on a sign-up issue, add the volunteer to reviewers.yml
+                       (the workflow runs scripts/reviewers.py and commits)
 
 Usage (from the workflow):
   python scripts/nagjbot.py <command> --body-file <issue-body.md>
@@ -46,7 +48,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Commands that change editorial state run ONLY for listed editors. Everything
 # else (check, build, help) is open to anyone with repo write access, which the
 # workflow's `if:` guard already enforces.
-EDITOR_ONLY = {"accept", "publish", "create-review", "assign"}
+EDITOR_ONLY = {"accept", "publish", "add-reviewer", "create-review", "assign"}
 
 FRONT_MATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|\Z)", re.DOTALL)
 
@@ -284,6 +286,8 @@ def cmd_help(_args) -> str:
         "- `@nagjbot publish` — _editors only_ — open the pull request that puts the accepted "
         "version on the website. Volume, issue and first page are chosen automatically; "
         "override with e.g. `@nagjbot publish volume=15 issue=1 firstpage=1 slug=doe2027circles`\n"
+        "- `@nagjbot add-reviewer` — _editors only_ — on a \"Volunteer to review\" issue, add the "
+        "volunteer to `reviewers.yml` and close the issue\n"
         "- `@nagjbot help` — show this message\n\n"
         "_On the way: create-review._"
     )
@@ -297,6 +301,8 @@ COMMANDS = {
     "repo-url": cmd_repo_url,
     "create-review": cmd_stub("create-review", "Coming soon: open the review issue and post the reviewer checklist."),
     "publish": cmd_publish,
+    # The workflow's "Add a reviewer" step does the work and writes the report.
+    "add-reviewer": lambda _args: "",
 }
 
 

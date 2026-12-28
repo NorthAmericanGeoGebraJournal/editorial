@@ -50,6 +50,11 @@ Reviews are **signed and public**. Your name appears on the review record, and i
 is permanently citable — that is the point. If you would rather not review in the
 open, tell the editor; that is a legitimate answer and not held against you.
 
+**To join the reviewer pool,** open a
+[Volunteer to review](../../issues/new?template=volunteer-reviewer.yml) issue. An
+editor adds you to [`reviewers.yml`](reviewers.yml), the public list editors
+search by topic and level, and invites you by @mention when a submission fits.
+
 ## For editors
 
 See [the editor checklist](checklists/editor.md).
@@ -98,12 +103,14 @@ applet is one good answer. Commands are another. Figures can be a third.
 ## Repository layout
 
 ```
-.github/ISSUE_TEMPLATE/   submission and correction forms
+.github/ISSUE_TEMPLATE/   submission, correction and reviewer sign-up forms
 .github/workflows/        automation (@nagjbot commands)
 checklists/               what editors and reviewers actually check
 policies/                 review process, ethics, conflicts, conduct
 templates/                editor boilerplate: decisions, requests
 scripts/                  the logic the workflows call
+editors.yml               who may run editor-only bot commands
+reviewers.yml             the reviewer pool
 ```
 
 ## A note on the bot
@@ -120,6 +127,7 @@ Editors drive it by commenting on a submission issue:
 | `@nagjbot build` | team | Builds the PDF in the journal's style (run artifact `paper`) |
 | `@nagjbot accept` | editors | Pins the manuscript's current commit as the version of record, labels the issue `accepted`, builds the PDF |
 | `@nagjbot publish` | editors | Rebuilds the accepted commit with volume, number and pages, and opens a pull request on the website; merging it publishes. Overrides: `volume=`, `issue=`, `firstpage=`, `slug=`, `date=` |
+| `@nagjbot add-reviewer` | editors | On a reviewer sign-up issue: appends the volunteer to `reviewers.yml`, commits to `main` as nagjbot[bot], closes the issue |
 | `@nagjbot help` | team | Lists the commands |
 
 "Team" means anyone with write access; "editors" means the usernames in
