@@ -13,11 +13,30 @@ published journal lives at [geogebrajournal.com](https://geogebrajournal.com)
 
 ## For authors
 
-1. Read [the review process](policies/review-process.md) and
-   [publication ethics](policies/publication-ethics.md).
-2. Prepare your manuscript from the
-   [article template](https://github.com/NorthAmericanGeoGebraJournal/article-template).
-3. Open a **[submission issue](../../issues/new?template=submission.yml)**.
+Everything below works in a web browser; you do not need git or the command
+line. You need a free [GitHub account](https://github.com/signup).
+
+1. **Read the policies.** [The review process](policies/review-process.md),
+   [publication ethics](policies/publication-ethics.md), the
+   [AI policy](https://geogebrajournal.com/submit.html#ai-policy), and the
+   [author checklist](checklists/author.md).
+2. **Make your manuscript repository.** Open the
+   [article template](https://github.com/NorthAmericanGeoGebraJournal/article-template),
+   click **Use this template → Create a new repository**, and make it
+   **Public**. The journal's tools cannot read a private repository.
+3. **Write the paper.** Edit `paper.md` on GitHub (the pencil icon), or write it
+   offline and upload it with **Add file → Upload files**. Put images in
+   `figures/` and references in `paper.bib`.
+4. **Check the PDF.** Every change starts a build. Open the **Actions** tab,
+   click the latest run, and download **paper** under Artifacts. That is your
+   article in the journal's style.
+5. **Submit.** Open a **[submission issue](../../issues/new?template=submission.yml)**
+   and paste your repository's URL under *Manuscript repository*. The form
+   walks you through the checklist and the consent to open review.
+
+An editor then replies in the issue, runs `@nagjbot check` on your repository,
+and assigns reviewers. New to GitHub, or would rather not use it? Say so in
+*Notes for the editor* and we will set the repository up for you.
 
 There are no submission fees and no publication fees.
 

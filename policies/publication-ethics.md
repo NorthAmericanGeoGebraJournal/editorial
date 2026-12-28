@@ -51,7 +51,7 @@ is informed.
 ## AI
 
 - **Authors** follow the AI policy in the
-  [instructions for authors](https://northamericangeogebrajournal.github.io/website/submit.html#ai-policy),
+  [instructions for authors](https://geogebrajournal.com/submit.html#ai-policy),
   adapted from SIAM's. AI cannot be an author, and every manuscript carries a
   *Disclosure on AI use* section ending "The authors assume responsibility for
   all content."

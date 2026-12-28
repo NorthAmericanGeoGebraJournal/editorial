@@ -64,7 +64,7 @@ record its permanent URL.
 - [ ] Funding sources are named in the manuscript
 - [ ] The manuscript has a *Disclosure on AI use* section, ending "The authors
       assume responsibility for all content." (see the
-      [AI policy](https://northamericangeogebrajournal.github.io/website/submit.html#ai-policy))
+      [AI policy](https://geogebrajournal.com/submit.html#ai-policy))
 - [ ] Work involving students or classroom data had whatever approval your
       institution requires
 
