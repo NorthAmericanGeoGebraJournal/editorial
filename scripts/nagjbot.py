@@ -11,6 +11,9 @@ decide whether a paper is any good.
 Commands:
   help                 list the commands
   check                validate the manuscript linked in the submission issue
+  build                announce a PDF build (the workflow runs scripts/build_pdf.sh)
+  accept               editors: record acceptance, pinned to a commit (--sha)
+  publish              editors: announce publication (the workflow runs scripts/publish.py)
 
 Usage (from the workflow):
   python scripts/nagjbot.py <command> --body-file <issue-body.md>
@@ -239,11 +242,30 @@ def cmd_build(args) -> str:
 def cmd_accept(args) -> str:
     url = _resolve_url(args)
     where = f"[`{url}`]({url})" if url else "this submission"
+    if not args.sha:
+        return (f"### `@nagjbot accept` — {where}\n\n"
+                ":x: **Not recorded.** I couldn't read the manuscript repository's latest commit, "
+                "so there is no version to pin. Is the repository public?")
+    short = args.sha[:7]
+    pinned = f"[`{short}`]({url}/tree/{args.sha})" if url else f"`{short}`"
+    # The hidden marker is what `publish` reads back. publish.py only trusts it
+    # in comments posted by a bot, so typing it by hand does nothing.
     return (f"### `@nagjbot accept` — {where}\n\n"
-            f":white_check_mark: Recorded as **accepted** by @{args.actor}. Building the final PDF; "
-            "it will be attached below.\n\n"
-            "Next: an editor runs `@nagjbot publish` to open the publication PR against the "
-            "website repository.")
+            f":white_check_mark: Recorded as **accepted** by @{args.actor}, at commit {pinned}. "
+            "That commit is the version of record: later pushes to the repository are not "
+            "published unless an editor runs `@nagjbot accept` again.\n\n"
+            "Building the accepted PDF; it will be linked below.\n\n"
+            "Next: an editor runs `@nagjbot publish` to open the publication pull request "
+            "against the website.\n\n"
+            f"<!-- nagjbot:accepted sha={args.sha} -->")
+
+
+def cmd_publish(args) -> str:
+    url = _resolve_url(args)
+    where = f"[`{url}`]({url})" if url else "this submission"
+    return (f"### `@nagjbot publish` — {where}\n\n"
+            "Building the published PDF from the accepted commit and preparing the website "
+            "pull request.")
 
 
 def cmd_stub(name: str, note: str):
@@ -257,9 +279,13 @@ def cmd_help(_args) -> str:
         "### `@nagjbot` commands\n\n"
         "- `@nagjbot check` — validate the manuscript linked in this submission\n"
         "- `@nagjbot build` — compile the manuscript PDF in the journal's style\n"
-        "- `@nagjbot accept` — _editors only_ — record acceptance and build the final PDF\n"
+        "- `@nagjbot accept` — _editors only_ — record acceptance at the current commit and "
+        "build the final PDF\n"
+        "- `@nagjbot publish` — _editors only_ — open the pull request that puts the accepted "
+        "version on the website. Volume, issue and first page are chosen automatically; "
+        "override with e.g. `@nagjbot publish volume=15 issue=1 firstpage=1 slug=doe2027circles`\n"
         "- `@nagjbot help` — show this message\n\n"
-        "_On the way: create-review, publish._"
+        "_On the way: create-review._"
     )
 
 
@@ -270,7 +296,7 @@ COMMANDS = {
     "help": cmd_help,
     "repo-url": cmd_repo_url,
     "create-review": cmd_stub("create-review", "Coming soon: open the review issue and post the reviewer checklist."),
-    "publish": cmd_stub("publish", "Coming soon: open the publication PR against the website repository."),
+    "publish": cmd_publish,
 }
 
 
@@ -279,6 +305,7 @@ def main() -> int:
     parser.add_argument("command", help="the @nagjbot command")
     parser.add_argument("--body-file", help="file containing the submission issue body")
     parser.add_argument("--actor", help="GitHub username of the commenter (for authorization)")
+    parser.add_argument("--sha", help="manuscript commit being accepted (accept)")
     parser.add_argument("--local", help="validate a local manuscript directory (testing; skips clone)")
     parser.add_argument("--authz-only", action="store_true",
                         help="exit 0 if the actor may run the command, 1 if not; print nothing")

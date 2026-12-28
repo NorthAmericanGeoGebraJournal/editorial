@@ -48,7 +48,9 @@ Aim to do this within **7 days**.
 
 You decide — reviewers advise. Say why, in the thread.
 
-- [ ] **Accept** — `@nagjbot accept`
+- [ ] **Accept** — `@nagjbot accept`. This pins the manuscript's current
+      commit as the version of record and labels the issue `accepted`. If the
+      author pushes a fix afterwards, run `@nagjbot accept` again.
 - [ ] **Minor revision** — author revises, you check, no second round
 - [ ] **Major revision** — back to reviewers after revision
 - [ ] **Reject** — be clear about which: out of scope, or not repairable. Say
@@ -56,11 +58,17 @@ You decide — reviewers advise. Say why, in the thread.
 
 ## Publishing
 
-- [ ] `@nagjbot publish` opens a PR against the website repo
-- [ ] Check the record: authors' names **spelled correctly, with diacritics**;
-      affiliations; pages; ORCIDs
-- [ ] `review_issue` points back to this thread
-- [ ] Merge; confirm it renders
+- [ ] `@nagjbot publish` rebuilds the accepted commit with volume, number and
+      page numbers, and opens a PR against the website repo. Defaults: volume
+      = year − 2012, number 1, first page = one after the issue's last page,
+      slug = surname + year + first title word. Override any of them:
+      `@nagjbot publish volume=15 issue=1 firstpage=1 slug=doe2027circles`
+- [ ] Download the PDF from the run's artifacts and read the first page
+- [ ] Check the record in the PR: authors' names **spelled correctly, with
+      diacritics**; affiliations; pages; ORCIDs; the plain-text abstract
+- [ ] The PR's metadata check passed
+- [ ] Merge; confirm it renders at `https://geogebrajournal.com/articles/SLUG/`
+- [ ] Close the submission issue
 - [ ] Thank the reviewers in the thread. Their names are on this permanently —
       that is the only payment they get.
 

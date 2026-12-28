@@ -10,8 +10,9 @@ otherwise invisible, and it was earned here.
 
 **What happens now:**
 
-1. `@nagjbot publish` opens a PR against the website repo.
-2. I check the metadata — names, affiliations, pages.
+1. `@nagjbot publish` typesets the accepted version with volume, number and
+   page numbers, and opens a PR against the website repo.
+2. I check the PDF and the metadata — names, affiliations, pages.
 3. Once merged, the article appears at
    `https://geogebrajournal.com/articles/SLUG/`, linking back to this thread.
 

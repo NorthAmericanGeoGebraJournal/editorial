@@ -1,9 +1,16 @@
 # @nagjbot -- the editorial bot.
 #
 # Runs when an EDITOR comments `@nagjbot <command>` on a submission issue. It
-# validates and reports; it never makes editorial judgements. The handler is
-# scripts/nagjbot.py (testable on its own); this workflow just wires it to
-# GitHub: parse the command, run it, post the result back as a comment.
+# validates and reports; it never makes editorial judgements. The handlers are
+# scripts/nagjbot.py (reports), scripts/build_pdf.sh (PDFs) and
+# scripts/publish.py (publication bookkeeping), all testable on their own; this
+# workflow wires them to GitHub and posts the result back as a comment.
+#
+# GitHub App: `publish` writes to the website repo, which the built-in token
+# cannot do. It uses the nagjbot GitHub App, configured as the org variable
+# NAGJBOT_APP_ID and the org secret NAGJBOT_APP_PRIVATE_KEY. When the App is
+# configured, every reply is posted as nagjbot[bot]; without it, replies come
+# from github-actions[bot] and `publish` explains what is missing.
 
 name: nagjbot
 
@@ -18,9 +25,8 @@ permissions:
 jobs:
   command:
     # Only real comments (not PR comments), only when @nagjbot is addressed, and
-    # only from editors. author_association is OWNER/MEMBER/COLLABORATOR for
-    # people with write access -- a random commenter is CONTRIBUTOR/NONE and is
-    # ignored, so nobody outside the team can drive the bot.
+    # only from people with write access (OWNER/MEMBER/COLLABORATOR). A random
+    # commenter is CONTRIBUTOR/NONE and is ignored.
     if: >
       github.event.issue.pull_request == null &&
       contains(github.event.comment.body, '@nagjbot') &&
@@ -34,87 +40,151 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install --quiet pyyaml
+        run: pip install --quiet pyyaml jsonschema
+
+      - name: GitHub App token
+        id: app
+        if: vars.NAGJBOT_APP_ID != ''
+        continue-on-error: true
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.NAGJBOT_APP_ID }}
+          private-key: ${{ secrets.NAGJBOT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: editorial,website
 
       - name: Parse the command
         id: parse
         env:
           COMMENT: ${{ github.event.comment.body }}
+          BODY: ${{ github.event.issue.body }}
         run: |
+          printf '%s' "$COMMENT" > comment.md
+          printf '%s' "$BODY" > issue-body.md
           # The word after @nagjbot is the command; default to "help".
-          cmd=$(printf '%s' "$COMMENT" | grep -oiE '@nagjbot[[:space:]]+[a-z-]+' | head -1 | awk '{print $2}')
+          cmd=$(grep -oiE '@nagjbot[[:space:]]+[a-z-]+' comment.md | head -1 | awk '{print tolower($2)}')
           echo "command=${cmd:-help}" >> "$GITHUB_OUTPUT"
+          echo "url=$(python scripts/nagjbot.py repo-url --body-file issue-body.md)" >> "$GITHUB_OUTPUT"
+
+      # accept pins the manuscript's current commit; that commit is what
+      # publish later builds, whatever the author pushes afterwards.
+      - name: Read the commit being accepted
+        id: head
+        if: steps.parse.outputs.command == 'accept' && steps.parse.outputs.url != ''
+        env:
+          URL: ${{ steps.parse.outputs.url }}
+        run: echo "sha=$(git ls-remote "$URL" HEAD | cut -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Run the command
-        id: run
         env:
-          BODY: ${{ github.event.issue.body }}
           ACTOR: ${{ github.event.comment.user.login }}
-          ASSOCIATION: ${{ github.event.comment.author_association }}
+          CMD: ${{ steps.parse.outputs.command }}
+          SHA: ${{ steps.head.outputs.sha }}
         run: |
-          printf '%s' "$BODY" > issue-body.md
-          if ! python scripts/nagjbot.py "${{ steps.parse.outputs.command }}" \
-                 --body-file issue-body.md \
-                 --actor "$ACTOR" > report.md 2>run-error.log; then
-            {
-              echo ":x: \`@nagjbot ${{ steps.parse.outputs.command }}\` hit an internal error."
-              echo
-              echo "An editor should check the workflow logs."
-            } > report.md
+          if ! python scripts/nagjbot.py "$CMD" --body-file issue-body.md \
+                 --actor "$ACTOR" --sha "$SHA" > report.md 2>run-error.log; then
+            printf ':x: `@nagjbot %s` hit an internal error.\n\nAn editor should check the workflow logs.\n' "$CMD" > report.md
           fi
 
-      # build and accept produce a PDF. Both clone the manuscript and run the
-      # two-stage build (pandoc convert -> full TeX Live compile) using THIS
-      # repo's template/CSL/filter. Gated on authorization so a non-editor's
-      # `accept` (already refused above) does not still build.
+      - name: Authorize the build
+        id: authz
+        if: contains(fromJSON('["build","accept","publish"]'), steps.parse.outputs.command)
+        env:
+          ACTOR: ${{ github.event.comment.user.login }}
+          CMD: ${{ steps.parse.outputs.command }}
+        run: |
+          if python scripts/nagjbot.py "$CMD" --actor "$ACTOR" --authz-only; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # build: the default branch as it stands. accept: the pinned commit.
       - name: Build the manuscript PDF
-        id: build
-        if: steps.parse.outputs.command == 'build' || steps.parse.outputs.command == 'accept'
+        if: steps.authz.outputs.ok == 'true' && (steps.parse.outputs.command == 'build' || steps.parse.outputs.command == 'accept') && steps.parse.outputs.url != ''
         env:
-          ACTOR: ${{ github.event.comment.user.login }}
+          URL: ${{ steps.parse.outputs.url }}
+          SHA: ${{ steps.head.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if ! python scripts/nagjbot.py "${{ steps.parse.outputs.command }}" --actor "$ACTOR" --authz-only; then
-            echo "not authorized to build; skipping"; exit 0
-          fi
-          url=$(python scripts/nagjbot.py repo-url --body-file issue-body.md)
-          if [ -z "$url" ]; then echo "no manuscript URL; skipping build"; exit 0; fi
-
-          rm -rf manuscript
-          if ! git clone --depth 1 --quiet "$url" manuscript; then
-            printf '\n\n:x: Could not clone `%s` to build the PDF.\n' "$url" >> report.md
-            exit 0
-          fi
-
-          # Stage 1: pandoc converts (working dir = manuscript, so figure paths
-          # resolve; template/CSL/filter referenced by absolute /data path).
-          docker run --rm -v "$PWD:/data" -w /data/manuscript pandoc/latex:3.5-ubuntu \
-            paper.md \
-            --template=/data/templates/nagj.latex \
-            --lua-filter=/data/filters/lists-to-outline.lua \
-            --resource-path=".:figures" \
-            --citeproc --csl=/data/templates/nagj.csl \
-            --syntax-definition=/data/templates/ggbscript.xml \
-            --metadata=issn:2162-3856 \
-            -t latex -o paper.tex
-
-          # Stage 2: full TeX Live compiles.
-          docker run --rm -v "$PWD:/data" -w /data/manuscript texlive/texlive:latest sh -c '
-            xelatex -interaction=nonstopmode paper.tex >/dev/null 2>&1 || true
-            xelatex -interaction=nonstopmode -halt-on-error paper.tex
-          '
-
           mkdir -p out
-          if [ -f manuscript/paper.pdf ]; then
-            mv -f manuscript/paper.pdf out/paper.pdf
-            run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-            printf '\n\n:page_facing_up: **PDF built.** Download it from this run: [artifacts](%s) (see **paper**).\n' "$run_url" >> report.md
+          if bash scripts/build_pdf.sh "$URL" "$SHA"; then
+            cp manuscript/paper.pdf out/paper.pdf
+            printf '\n\n:page_facing_up: **PDF built.** Download it from this run: [artifacts](%s) (see **paper**).\n' "$RUN_URL" >> report.md
           else
-            printf '\n\n:x: The PDF did not compile. See the workflow logs; the intermediate `.tex` is in the artifact.\n' >> report.md
             cp -f manuscript/paper.tex out/paper.tex 2>/dev/null || true
+            printf '\n\n:x: The PDF did not compile. See the workflow logs; the intermediate `.tex` is in the artifact.\n' >> report.md
           fi
+
+      - name: Label as accepted
+        if: steps.authz.outputs.ok == 'true' && steps.parse.outputs.command == 'accept' && steps.head.outputs.sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create accepted --repo "${{ github.repository }}" --color 0e8a16 --force >/dev/null 2>&1 || true
+          gh issue edit "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --add-label accepted || true
+
+      # publish: rebuild the accepted commit with volume/issue/pages, write the
+      # article record into a website checkout, and open a pull request there.
+      # An editor reviews and merges it; merging is what publishes.
+      - name: Publish (open the website pull request)
+        if: steps.authz.outputs.ok == 'true' && steps.parse.outputs.command == 'publish'
+        env:
+          URL: ${{ steps.parse.outputs.url }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          NAGJ_PANDOC: docker run --rm -i pandoc/latex:3.5-ubuntu
+        run: |
+          fail() { printf '\n\n:x: %s\n' "$1" >> report.md; exit 0; }
+          [ -n "$URL" ] || fail "No manuscript repository URL in the submission."
+          [ -n "$APP_TOKEN" ] || fail "Publishing needs the **nagjbot GitHub App** (org variable \`NAGJBOT_APP_ID\`, org secret \`NAGJBOT_APP_PRIVATE_KEY\`), which is not configured or could not issue a token. Nothing was changed."
+
+          gh api "repos/${{ github.repository }}/issues/$ISSUE_NUMBER/comments" --paginate --slurp > comments.json
+          sha=$(python scripts/publish.py accepted-sha --comments comments.json) \
+            || fail "This submission has not been accepted. Run \`@nagjbot accept\` first."
+
+          git clone -q --depth 1 "https://x-access-token:${APP_TOKEN}@github.com/${OWNER}/website.git" website
+          # Fetch the accepted commit's paper.md to plan from.
+          rm -rf manuscript && git init -q manuscript && git -C manuscript remote add origin "$URL"
+          git -C manuscript fetch -q --depth 1 origin "$sha" || fail "Could not fetch the accepted commit \`${sha:0:7}\`. Was it force-pushed away?"
+          git -C manuscript checkout -q FETCH_HEAD
+          python scripts/publish.py plan --manuscript manuscript --website website --comment comment.md > plan.json \
+            || fail "Could not plan the publication (bad \`volume=\`, \`issue=\`, \`firstpage=\` or \`date=\`?). See the logs."
+          problems=$(python -c "import json;print('\n'.join('- '+p for p in json.load(open('plan.json'))['problems']))")
+          [ -z "$problems" ] || fail "$(printf 'Not published:\n%s' "$problems")"
+          read -r slug vol iss first < <(python -c "import json;p=json.load(open('plan.json'));print(p['slug'],p['volume'],p['issue'],p['firstpage'])")
+
+          bash scripts/build_pdf.sh "$URL" "$sha" -M volume="$vol" -M issue="$iss" -M firstpage="$first" \
+            || fail "The PDF did not compile at the accepted commit. See the logs."
+          mkdir -p out && cp manuscript/paper.pdf "out/${slug}.pdf"
+
+          python scripts/publish.py write --plan plan.json --manuscript manuscript --website website \
+            --pdf manuscript/paper.pdf --log manuscript/paper.log \
+            --issue-url "$ISSUE_URL" --repo-url "$URL" --sha "$sha" > pr-body.md
+          python website/scripts/validate_metadata.py "website/_articles/${slug}.md" > validate.log 2>&1 \
+            || fail "$(printf 'The generated record failed validation:\n\n```\n%s\n```' "$(cat validate.log)")"
+
+          title=$(python -c "import json,yaml,re;t=open('manuscript/paper.md').read();print(yaml.safe_load(re.match(r'---\n(.*?)\n---',t,re.S).group(1))['title'])")
+          uid=$(GH_TOKEN="$APP_TOKEN" gh api "users/${APP_SLUG}%5Bbot%5D" --jq .id)
+          cd website
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${uid}+${APP_SLUG}[bot]@users.noreply.github.com"
+          branch="publish/${slug}"
+          git checkout -q -b "$branch"
+          git add "_articles/${slug}.md" "assets/papers" "_data/issues.yml"
+          git commit -q -m "Publish ${slug}: ${title}" -m "Review record: ${ISSUE_URL}"
+          git push -q origin "$branch" || fail "Could not push branch \`$branch\` to the website repo (does it already exist?)."
+          pr=$(GH_TOKEN="$APP_TOKEN" gh pr create --repo "${OWNER}/website" --base main --head "$branch" \
+                 --title "Publish ${slug}: ${title}" --body-file ../pr-body.md) \
+            || fail "Pushed \`$branch\` but could not open the pull request."
+          cd ..
+          printf '\n\n%s\n\n:rocket: **Pull request opened:** %s\n\nCheck the PDF ([artifacts](%s)) and the diff, then merge. The article is live about a minute after the merge.\n' "$(cat pr-body.md)" "$pr" "$RUN_URL" >> report.md
 
       - name: Upload PDF artifact
-        if: steps.parse.outputs.command == 'build' || steps.parse.outputs.command == 'accept'
+        if: contains(fromJSON('["build","accept","publish"]'), steps.parse.outputs.command)
         uses: actions/upload-artifact@v4
         with:
           name: paper
@@ -122,6 +192,9 @@ jobs:
           if-no-files-found: ignore
 
       - name: Post the result
+        if: always()
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh issue comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --body-file report.md
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+        run: |
+          [ -s report.md ] || printf ':x: `@nagjbot` failed before it could report. An editor should check the workflow logs.\n' > report.md
+          gh issue comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --body-file report.md
